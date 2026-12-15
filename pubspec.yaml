@@ -1,0 +1,22 @@
+name: titan_life_os
+description: Titan Life OS - offline-first fitness and life management app (Android + Web).
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.4.0
+  flutter: '>=3.22.0'
+
+# Deliberately no third-party runtime dependencies yet. Each feature adds
+# one only when it truly needs it (e.g. shared_preferences for saved data).
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
