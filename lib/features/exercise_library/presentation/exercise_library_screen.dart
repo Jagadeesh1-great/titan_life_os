@@ -6,12 +6,13 @@ import '../../../core/widgets/responsive.dart';
 import '../../../core/widgets/status_views.dart';
 import '../application/exercise_library_controller.dart';
 import '../domain/exercise_models.dart';
+import 'anatomy_interactive_widget.dart';
 import 'exercise_detail_sheet.dart';
 import 'exercise_tile.dart';
 import 'filter_sheet.dart';
 
 /// Browse, search and filter the exercise library. Uses a list on phones
-/// and a multi-column grid on wide screens.
+/// and a multi-column grid on wide screens, with an interactive anatomy map.
 class ExerciseLibraryScreen extends StatefulWidget {
   const ExerciseLibraryScreen({super.key, required this.controller});
 
@@ -23,6 +24,7 @@ class ExerciseLibraryScreen extends StatefulWidget {
 
 class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   final TextEditingController _search = TextEditingController();
+  bool _showAnatomy = false;
 
   ExerciseLibraryController get _c => widget.controller;
 
@@ -40,7 +42,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Exercise Library')),
+      appBar: AppBar(title: const Text('Exercise Library & Anatomy')),
       body: MaxWidth(
         child: NotifierBuilder(
           notifier: _c,
@@ -72,7 +74,21 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                   ),
                 ),
                 _KindChips(controller: _c),
-                _FilterBar(controller: _c, onClear: _clearAll),
+                _FilterBar(
+                  controller: _c,
+                  onClear: _clearAll,
+                  showAnatomy: _showAnatomy,
+                  onToggleAnatomy: () => setState(() => _showAnatomy = !_showAnatomy),
+                ),
+                if (_showAnatomy)
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: AnatomyInteractiveWidget(
+                        selectedMuscle: _c.filter.muscle,
+                        onMuscleSelected: (m) => _c.updateFilter((f) => f.copyWith(muscle: m)),
+                      ),
+                    ),
+                  ),
                 const Divider(height: 1),
                 Expanded(
                   child: AsyncView<List<ExerciseInfo>>(
@@ -122,40 +138,46 @@ class _KindChips extends StatelessWidget {
 }
 
 class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.controller, required this.onClear});
+  const _FilterBar({
+    required this.controller,
+    required this.onClear,
+    required this.showAnatomy,
+    required this.onToggleAnatomy,
+  });
 
   final ExerciseLibraryController controller;
   final VoidCallback onClear;
+  final bool showAnatomy;
+  final VoidCallback onToggleAnatomy;
 
   @override
   Widget build(BuildContext context) {
     final count = controller.filter.sheetFilterCount;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           OutlinedButton.icon(
             onPressed: () => showFilterSheet(context, controller),
             icon: const Icon(Icons.tune),
             label: Text(count > 0 ? 'Filters ($count)' : 'Filters'),
           ),
-          if (!controller.filter.isEmpty) ...[
-            const SizedBox(width: 8),
-            Flexible(
-              child: TextButton(
-                onPressed: onClear,
-                child: const Text('Clear all', overflow: TextOverflow.ellipsis),
-              ),
+          OutlinedButton.icon(
+            onPressed: onToggleAnatomy,
+            icon: Icon(showAnatomy ? Icons.visibility_off : Icons.accessibility),
+            label: Text(showAnatomy ? 'Hide Anatomy' : 'Anatomy Map'),
+          ),
+          if (!controller.filter.isEmpty)
+            TextButton(
+              onPressed: onClear,
+              child: const Text('Clear all', overflow: TextOverflow.ellipsis),
             ),
-          ],
-          const Spacer(),
-          Flexible(
-            child: Text(
-              '${controller.visible.length} exercises',
-              style: Theme.of(context).textTheme.bodySmall,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-            ),
+          Text(
+            '${controller.visible.length} exercises',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
