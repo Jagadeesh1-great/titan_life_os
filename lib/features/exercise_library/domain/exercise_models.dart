@@ -110,10 +110,10 @@ class ExerciseInfo {
   final int restSeconds;
   final String tip;
 
-  final List<Muscle> primaryMuscles;
+  final List<Muscle>? _primaryMuscles;
   final List<Muscle> secondaryMuscles;
   final String startingPosition;
-  final List<String> movementSteps;
+  final List<String>? _movementSteps;
   final List<String> commonMistakes;
   final List<String> safetyTips;
   final bool needsReview;
@@ -139,13 +139,16 @@ class ExerciseInfo {
     List<String>? commonMistakes,
     List<String>? safetyTips,
     bool? needsReview,
-  }) : primaryMuscles = primaryMuscles ?? [muscle],
+  }) : _primaryMuscles = primaryMuscles,
        secondaryMuscles = secondaryMuscles ?? const [],
        startingPosition = startingPosition ?? 'Assume proper starting stance with braced core.',
-       movementSteps = movementSteps ?? [tip],
+       _movementSteps = movementSteps,
        commonMistakes = commonMistakes ?? const [],
        safetyTips = safetyTips ?? const ['Maintain controlled breathing and strict form.'],
        needsReview = needsReview ?? true;
+
+  List<Muscle> get primaryMuscles => _primaryMuscles ?? [muscle];
+  List<String> get movementSteps => _movementSteps ?? [tip];
 
   Set<Venue> get venues => {
         if (venueCode.contains('H')) Venue.home,
