@@ -2,9 +2,11 @@
 """Customise the files that `flutter create` generates (idempotent).
 
 Run after `flutter create --platforms=android,web .`:
-  * web/manifest.json  -> app name, colours, description (PWA install prompt)
-  * web/index.html     -> title, description, theme-color
-  * android manifest   -> launcher label
+  * web/manifest.json     -> app name, colours, description (PWA install prompt)
+  * web/index.html        -> title, description, theme-color
+  * android manifest      -> launcher label
+  * android gradle.properties -> JVM args, AndroidX, Jetifier
+  * android app/build.gradle  -> Java 17 compatibility and kotlin jvmTarget
 
 Missing files or patterns only produce a warning, never a failure.
 """
@@ -79,8 +81,52 @@ def patch_android():
     print("patched AndroidManifest.xml")
 
 
+def patch_gradle_properties():
+    path = root / "android" / "gradle.properties"
+    if not path.exists():
+        warnings.append("android/gradle.properties not found")
+        return
+    content = path.read_text(encoding="utf-8")
+    if "android.useAndroidX" not in content:
+        content += "\nandroid.useAndroidX=true\n"
+    if "android.enableJetifier" not in content:
+        content += "\nandroid.enableJetifier=true\n"
+    if "org.gradle.jvmargs" not in content:
+        content += "\norg.gradle.jvmargs=-Xmx2048M\n"
+    path.write_text(content, encoding="utf-8")
+    print("patched android/gradle.properties")
+
+
+def patch_app_build_gradle():
+    path = root / "android" / "app" / "build.gradle"
+    if not path.exists():
+        warnings.append("android/app/build.gradle not found")
+        return
+    content = path.read_text(encoding="utf-8")
+    content = re.sub(
+        r'sourceCompatibility\s+JavaVersion\.VERSION_1_[0-9]+',
+        'sourceCompatibility JavaVersion.VERSION_17',
+        content
+    )
+    content = re.sub(
+        r'targetCompatibility\s+JavaVersion\.VERSION_1_[0-9]+',
+        'targetCompatibility JavaVersion.VERSION_17',
+        content
+    )
+    content = re.sub(
+        r"jvmTarget\s*=\s*'1\.[0-9]+'",
+        "jvmTarget = '17'",
+        content
+    )
+    path.write_text(content, encoding="utf-8")
+    print("patched android/app/build.gradle")
+
+
 patch_manifest()
 patch_index()
 patch_android()
+patch_gradle_properties()
+patch_app_build_gradle()
+
 for w in warnings:
     print(f"WARNING: {w}", file=sys.stderr)
