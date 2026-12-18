@@ -27,7 +27,7 @@ void main() {
     await tester.tap(find.text('Exercises'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Exercise Library'), findsOneWidget);
+    expect(find.text('Exercise Library & Anatomy'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
   });
 

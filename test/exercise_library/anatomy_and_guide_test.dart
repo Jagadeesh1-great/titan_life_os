@@ -80,7 +80,7 @@ void main() {
       expect(find.byType(InteractiveViewer), findsOneWidget);
 
       // Tap Back view toggle segment
-      await tester.tap(find.text('Back'));
+      await tester.tap(find.descendant(of: find.byType(SegmentedButton<bool>), matching: find.text('Back')));
       await tester.pumpAndSettle();
       expect(find.text('Anatomy: Back View'), findsOneWidget);
     });
@@ -102,7 +102,10 @@ void main() {
       expect(find.byType(AnatomyInteractiveWidget), findsOneWidget);
 
       // Tap 'Chest' choice chip in anatomy widget
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Chest'));
+      final chestChip = find.widgetWithText(ChoiceChip, 'Chest');
+      await tester.ensureVisible(chestChip);
+      await tester.pumpAndSettle();
+      await tester.tap(chestChip);
       await tester.pumpAndSettle();
 
       expect(controller.filter.muscle, equals(Muscle.chest));

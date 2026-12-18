@@ -105,7 +105,7 @@ void main() {
     final first = c.visible.first;
     await tester.tap(find.byType(ExerciseTile).first);
     await tester.pumpAndSettle();
-    expect(find.text('How to'), findsOneWidget);
+    expect(find.text('Movement Instructions'), findsOneWidget);
     expect(find.text(first.tip), findsOneWidget);
   });
 
