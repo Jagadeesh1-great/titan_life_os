@@ -40,9 +40,12 @@ class _AnatomyInteractiveWidgetState extends State<AnatomyInteractiveWidget> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  _isFront ? 'Anatomy: Front View' : 'Anatomy: Back View',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Text(
+                    _isFront ? 'Anatomy: Front View' : 'Anatomy: Back View',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 Row(
                   children: [

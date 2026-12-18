@@ -81,9 +81,13 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                   onToggleAnatomy: () => setState(() => _showAnatomy = !_showAnatomy),
                 ),
                 if (_showAnatomy)
-                  AnatomyInteractiveWidget(
-                    selectedMuscle: _c.filter.muscle,
-                    onMuscleSelected: (m) => _c.updateFilter((f) => f.copyWith(muscle: m)),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: AnatomyInteractiveWidget(
+                        selectedMuscle: _c.filter.muscle,
+                        onMuscleSelected: (m) => _c.updateFilter((f) => f.copyWith(muscle: m)),
+                      ),
+                    ),
                   ),
                 const Divider(height: 1),
                 Expanded(
@@ -151,36 +155,29 @@ class _FilterBar extends StatelessWidget {
     final count = controller.filter.sheetFilterCount;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           OutlinedButton.icon(
             onPressed: () => showFilterSheet(context, controller),
             icon: const Icon(Icons.tune),
             label: Text(count > 0 ? 'Filters ($count)' : 'Filters'),
           ),
-          const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: onToggleAnatomy,
             icon: Icon(showAnatomy ? Icons.visibility_off : Icons.accessibility),
             label: Text(showAnatomy ? 'Hide Anatomy' : 'Anatomy Map'),
           ),
-          if (!controller.filter.isEmpty) ...[
-            const SizedBox(width: 8),
-            Flexible(
-              child: TextButton(
-                onPressed: onClear,
-                child: const Text('Clear all', overflow: TextOverflow.ellipsis),
-              ),
+          if (!controller.filter.isEmpty)
+            TextButton(
+              onPressed: onClear,
+              child: const Text('Clear all', overflow: TextOverflow.ellipsis),
             ),
-          ],
-          const Spacer(),
-          Flexible(
-            child: Text(
-              '${controller.visible.length} exercises',
-              style: Theme.of(context).textTheme.bodySmall,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-            ),
+          Text(
+            '${controller.visible.length} exercises',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
