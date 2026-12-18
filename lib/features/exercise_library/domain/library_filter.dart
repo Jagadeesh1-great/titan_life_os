@@ -68,7 +68,12 @@ class LibraryFilter {
     }
     if (kind != null && e.kind != kind) return false;
     if (level != null && e.level != level) return false;
-    if (muscle != null && e.muscle != muscle) return false;
+    if (muscle != null &&
+        e.muscle != muscle &&
+        !e.primaryMuscles.contains(muscle) &&
+        !e.secondaryMuscles.contains(muscle)) {
+      return false;
+    }
     if (style != null && e.style != style) return false;
     if (split != null && !e.matchesSplit(split!)) return false;
     if (venue != null && !e.venues.contains(venue)) return false;
