@@ -93,8 +93,9 @@ void main() {
 
   testWidgets('kind chips filter the list', (tester) async {
     final c = await _pump(tester, const StaticExerciseRepository());
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Yoga'));
     await tester.tap(find.widgetWithText(ChoiceChip, 'Yoga'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(c.filter.kind, Kind.yoga);
     expect(c.visible.every((e) => e.kind == Kind.yoga), isTrue);
   });

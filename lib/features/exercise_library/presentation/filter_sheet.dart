@@ -35,16 +35,22 @@ class FilterSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('Filters', style: theme.textTheme.titleLarge),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () => controller.updateFilter((f) => LibraryFilter(query: f.query, kind: f.kind)),
-                      child: const Text('Reset'),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Done'),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed: () => controller.updateFilter((f) => LibraryFilter(query: f.query, kind: f.kind)),
+                          child: const Text('Reset'),
+                        ),
+                        const SizedBox(width: 4),
+                        FilledButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Done'),
+                        ),
+                      ],
                     ),
                   ],
                 ),

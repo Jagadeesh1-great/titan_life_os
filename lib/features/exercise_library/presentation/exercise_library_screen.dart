@@ -98,24 +98,23 @@ class _KindChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = controller.filter.kind;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
         children: [
           ChoiceChip(
             label: const Text('All'),
             selected: selected == null,
             onSelected: (_) => controller.updateFilter((f) => f.copyWith(kind: null)),
           ),
-          for (final k in Kind.values) ...[
-            const SizedBox(width: 8),
+          for (final k in Kind.values)
             ChoiceChip(
               label: Text(k.label),
               selected: selected == k,
               onSelected: (_) => controller.updateFilter((f) => f.copyWith(kind: k)),
             ),
-          ],
         ],
       ),
     );
@@ -140,10 +139,24 @@ class _FilterBar extends StatelessWidget {
             icon: const Icon(Icons.tune),
             label: Text(count > 0 ? 'Filters ($count)' : 'Filters'),
           ),
-          const SizedBox(width: 8),
-          if (!controller.filter.isEmpty) TextButton(onPressed: onClear, child: const Text('Clear all')),
+          if (!controller.filter.isEmpty) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: TextButton(
+                onPressed: onClear,
+                child: const Text('Clear all', overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ],
           const Spacer(),
-          Text('${controller.visible.length} exercises', style: Theme.of(context).textTheme.bodySmall),
+          Flexible(
+            child: Text(
+              '${controller.visible.length} exercises',
+              style: Theme.of(context).textTheme.bodySmall,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+            ),
+          ),
         ],
       ),
     );
